@@ -114,16 +114,45 @@ int binary_to_decimal(const char *str)
 //binary to hex 
 char *binary_to_hex(const char *str)
 {
-    char* result;
+    char *result;
     int tmp;
 
+    if (!str || !*str)
+        return (NULL);
     tmp = binary_to_decimal(str);
+    if (tmp == -1)
+        return (NULL);
     result = decimal_to_hex(tmp);
     return (result);
 }
+
+//hex to binary
+void rec2(int max, int digit, char **buffer)
+{
+    if (digit >= 2 || max != 0)
+        rec2(max - 1, digit / 2, buffer);
+    *(*buffer)++ = (digit % 2) + '0';
+}
+char* hex_digit_to_binary(char hex)
+{
+    int dec;
+    char *result;
+    char *buffer;
+
+    if (!(buffer = malloc(sizeof(char) * 5)))
+        return (NULL);
+    result = buffer;
+    dec = (int)hex_to_decimal(hex);
+    rec2(3, dec, &buffer);
+    return (result);
+}
+
+
 #include <stdio.h>
 int main(void)
 {
-    printf("%d", binary_to_decimal("1010"));
+    char *ss = hex_digit_to_binary('0');
+    printf("%s", ss);
+    free(ss);
     return 0;
 }
