@@ -1,6 +1,7 @@
 #include "converter.h"
 
-int hex_to_decimal(char c)
+//check hex
+static int hex_to_decimal(char c)
 {
     if (c >= '0' && c <= '9')
         return (c - '0');
@@ -11,6 +12,7 @@ int hex_to_decimal(char c)
     return (-1);
 }
 
+//hex to decimal
 long long hex_string_to_decimal(const char *str)
 {
     long long result;
@@ -39,8 +41,8 @@ long long hex_string_to_decimal(const char *str)
     }
     return (result);
 }
-
-int count_digits(long long digit)
+//decimal to hex
+static int count_digits(long long digit)
 {
     unsigned long long tmp;
     int i;
@@ -61,7 +63,7 @@ int count_digits(long long digit)
     }
     return (i);
 }
-void rec(unsigned long long dec, char** buffer)
+static void rec(unsigned long long dec, char** buffer)
 {
     if (dec >= 16)
         rec(dec / 16, buffer);
@@ -87,4 +89,41 @@ char *decimal_to_hex(long long dec)
     rec(tmp, &buffer);
     *buffer = 0;
     return (start);
+}
+
+//binary to decimal 
+int binary_to_decimal(const char *str)
+{
+    int result;
+
+    if (!str || !*str)
+        return (-1);
+    result = 0;
+    while (*str)
+    {
+        if (*str != '0' && *str != '1')
+            return (-1);
+        if (result > (INT_MAX - (*str - '0')) / 2)
+            return (-1);
+        result = result * 2 + (*str - '0');
+        str++;
+    }
+    return (result);
+}
+
+//binary to hex 
+char *binary_to_hex(const char *str)
+{
+    char* result;
+    int tmp;
+
+    tmp = binary_to_decimal(str);
+    result = decimal_to_hex(tmp);
+    return (result);
+}
+#include <stdio.h>
+int main(void)
+{
+    printf("%d", binary_to_decimal("1010"));
+    return 0;
 }
