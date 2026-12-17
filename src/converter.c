@@ -142,17 +142,48 @@ char* hex_digit_to_binary(char hex)
     if (!(buffer = malloc(sizeof(char) * 5)))
         return (NULL);
     result = buffer;
-    dec = (int)hex_to_decimal(hex);
+    if ((dec = (int)hex_to_decimal(hex)) == -1)
+    {
+        free(buffer);
+        return (NULL);
+    }
     rec2(3, dec, &buffer);
+    *buffer = 0;
     return (result);
 }
 
+char *hex_string_to_binary(const char *str)
+{
+    char *binary;
+    char* buff;
+    int x;
+    int i;
+
+    if(!(buff = malloc(sizeof(char) * strlen(str) * 4)))
+        return (NULL);
+    x = 0;
+    while(*str)
+    {
+        binary = hex_digit_to_binary(*str);
+        i = 0;
+        while(binary[i])
+        {
+            buff[x] = binary[i];
+            x++;
+            i++;
+        }
+        free(binary);
+        str++;
+    }
+    buff[x] = 0;
+    return (buff);
+}
 
 #include <stdio.h>
-int main(void)
+int main(int ac, char **av)
 {
-    char *ss = hex_digit_to_binary('0');
-    printf("%s", ss);
+    char *ss = hex_string_to_binary(av[1]);
+    printf("Output: [%s]", ss);
     free(ss);
     return 0;
 }
