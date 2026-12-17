@@ -92,35 +92,49 @@ char *decimal_to_hex(long long dec)
 }
 
 //binary to decimal 
-int binary_to_decimal(const char *str)
+int binary_to_decimal(const char *str, long long *result)
 {
-    int result;
+    int signe;
+    int digit;
 
-    if (!str || !*str)
-        return (-1);
-    result = 0;
-    while (*str)
+    signe = 1;
+    if (!str || !*str || !result)
+        return (0);
+    if ((*str == '-' || *str == '+')
+        && (*(str + 1) == '0' || *(str + 1) == '1'))
     {
-        if (*str != '0' && *str != '1')
-            return (-1);
-        if (result > (INT_MAX - (*str - '0')) / 2)
-            return (-1);
-        result = result * 2 + (*str - '0');
+        if (*str == '-')
+            signe = -1;
         str++;
     }
-    return (result);
+    *result = 0;
+    while (*str == '0' || *str == '1')
+    {
+        digit = *str - '0';
+        if (signe == 1 && (*result > (LLONG_MAX - digit) / 2))
+            return (0);
+        if (signe == -1 && (*result < (LLONG_MIN + digit) / 2))
+            return (0);
+        if (signe == 1)
+            *result = *result * 2 + digit;
+        else 
+            *result = *result * 2 - digit;
+        str++;
+    }
+    if (*str)
+        return (0);
+    return (1);
 }
 
-//binary to hex 
+// binary to hex 
 char *binary_to_hex(const char *str)
 {
     char *result;
-    int tmp;
+    long long tmp;
 
     if (!str || !*str)
         return (NULL);
-    tmp = binary_to_decimal(str);
-    if (tmp == -1)
+    if (!binary_to_decimal(str, &tmp))
         return (NULL);
     result = decimal_to_hex(tmp);
     return (result);
@@ -158,13 +172,26 @@ char *hex_string_to_binary(const char *str)
     char* buff;
     int x;
     int i;
-
-    if(!(buff = malloc(sizeof(char) * strlen(str) * 4)))
+    
+    if (!str || !*str)
+        return (NULL);
+    if (*str == '0' && (*(str+1) == 'x' || *(str + 1) == 'X'))
+    {
+        if (!*str)
+            return (NULL);
+    }
+    if(!(buff = malloc((sizeof(char) * strlen(str) * 4) + 1) ))
         return (NULL);
     x = 0;
     while(*str)
     {
         binary = hex_digit_to_binary(*str);
+        if (!binary)
+        {
+            free(binary);
+            free(buff);
+            return (NULL);
+        }
         i = 0;
         while(binary[i])
         {
@@ -182,8 +209,11 @@ char *hex_string_to_binary(const char *str)
 #include <stdio.h>
 int main(int ac, char **av)
 {
-    char *ss = hex_string_to_binary(av[1]);
-    printf("Output: [%s]", ss);
-    free(ss);
+    long long number;
+
+    if (binary_to_decimal("-1", &number))
+        printf("%lld\n", number);
+    else
+        printf("Invalid input\n");
     return 0;
 }
